@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Selector & File Upload</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .boxes-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .box {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .box h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .animal-selection {
+            text-align: center;
+        }
+
+        .animal-option {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .animal-option:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .animal-option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+
+        .animal-option label {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            flex: 1;
+            text-align: left;
+        }
+
+        .animal-option.selected {
+            border-color: #667eea;
+            background-color: #e8f0ff;
+        }
+
+        .file-upload {
+            text-align: center;
+        }
+
+        .file-input-container {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-container:hover {
+            border-color: #764ba2;
+            background-color: #f8f9ff;
+        }
+
+        .file-input-container.dragover {
+            border-color: #764ba2;
+            background-color: #e8f0ff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .results {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 30px;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .animal-image {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .animal-image img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .file-info {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .file-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .file-info p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .file-info strong {
+            color: #333;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #d32f2f;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2e7d32;
+        }
+
+        @media (max-width: 768px) {
+            .boxes-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .box {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 Animal Selector & File Upload</h1>
+            <p>Select an animal to see its image or upload a file to get information</p>
+        </div>
+
+        <div class="boxes-container">
+            <!-- Animal Selection Box -->
+            <div class="box animal-selection">
+                <h2>🐱 Select an Animal</h2>
+                <div class="animal-option" data-animal="cat">
+                    <input type="radio" name="animal" id="cat" value="cat">
+                    <label for="cat">Cat</label>
+                </div>
+                <div class="animal-option" data-animal="dog">
+                    <input type="radio" name="animal" id="dog" value="dog">
+                    <label for="dog">Dog</label>
+                </div>
+                <div class="animal-option" data-animal="elephant">
+                    <input type="radio" name="animal" id="elephant" value="elephant">
+                    <label for="elephant">Elephant</label>
+                </div>
+            </div>
+
+            <!-- File Upload Box -->
+            <div class="box file-upload">
+                <h2>📁 Upload a File</h2>
+                <div class="file-input-container" id="fileInputContainer">
+                    <input type="file" class="file-input" id="fileInput" accept="*/*">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">
+                        <strong>Click to upload</strong> or drag and drop<br>
+                        <small>Any file type accepted</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results" id="results" style="display: none;">
+            <h2>📋 Results</h2>
+            <div id="animalResults"></div>
+            <div id="fileResults"></div>
+        </div>
+    </div>
+
+    <script>
+        // Animal selection functionality
+        document.querySelectorAll('.animal-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove previous selection
+                document.querySelectorAll('.animal-option').forEach(opt => opt.classList.remove('selected'));
+                
+                // Add selection to clicked option
+                this.classList.add('selected');
+                
+                // Check the radio button
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+                
+                // Get animal and show image
+                const animal = this.dataset.animal;
+                getAnimalImage(animal);
+            });
+        });
+
+        // File upload functionality
+        const fileInputContainer = document.getElementById('fileInputContainer');
+        const fileInput = document.getElementById('fileInput');
+
+        fileInputContainer.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag and drop functionality
+        fileInputContainer.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileInputContainer.classList.add('dragover');
+        });
+
+        fileInputContainer.addEventListener('dragleave', () => {
+            fileInputContainer.classList.remove('dragover');
+        });
+
+        fileInputContainer.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileInputContainer.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        function getAnimalImage(animal) {
+            fetch('/get_animal_image', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ animal: animal })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAnimalImage(animal, data.image_path);
+                } else {
+                    showError(data.error);
+                }
+            })
+            .catch(error => {
+                showError('Error fetching animal image: ' + error.message);
+            });
+        }
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                uploadFile(file);
+            }
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/upload_file', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showFileInfo(data);
+                } else {
+                    showError(data.error);
+                }
+            })
+            .catch(error => {
+                showError('Error uploading file: ' + error.message);
+            });
+        }
+
+        function showAnimalImage(animal, imagePath) {
+            const results = document.getElementById('results');
+            const animalResults = document.getElementById('animalResults');
+            
+            animalResults.innerHTML = `
+                <div class="animal-image">
+                    <h3>🐾 ${animal.charAt(0).toUpperCase() + animal.slice(1)}</h3>
+                    <img src="${imagePath}" alt="${animal}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <p style="display: none; color: #666;">Image not available</p>
+                </div>
+            `;
+            
+            results.style.display = 'block';
+        }
+
+        function showFileInfo(data) {
+            const results = document.getElementById('results');
+            const fileResults = document.getElementById('fileResults');
+            
+            const fileSize = formatFileSize(data.file_size);
+            
+            fileResults.innerHTML = `
+                <div class="file-info">
+                    <h3>📁 File Information</h3>
+                    <p><strong>Filename:</strong> ${data.filename}</p>
+                    <p><strong>File Size:</strong> ${fileSize}</p>
+                    <p><strong>File Type:</strong> ${data.file_type}</p>
+                </div>
+            `;
+            
+            results.style.display = 'block';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showError(message) {
+            const results = document.getElementById('results');
+            const animalResults = document.getElementById('animalResults');
+            
+            animalResults.innerHTML = `
+                <div class="error">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+            
+            results.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

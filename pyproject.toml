@@ -1,0 +1,11 @@
+[project]
+name = "web-application"
+version = "0.1.0"
+description = "Flask web application with animal selection and file upload features"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "Flask>=3.0.0",
+    "Werkzeug>=3.0.0",
+    "Pillow>=10.0.0"
+]
